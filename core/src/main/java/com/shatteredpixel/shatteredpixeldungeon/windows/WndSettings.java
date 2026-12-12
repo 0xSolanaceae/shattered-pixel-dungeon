@@ -71,6 +71,7 @@ public class WndSettings extends WndTabbed {
 	private DataTab     data;
 	private AudioTab    audio;
 	private LangsTab    langs;
+	private GameplayTab gameplay;
 
 	public static int last_index = 0;
 
@@ -189,11 +190,25 @@ public class WndSettings extends WndTabbed {
 		};
 		add( langsTab );
 
+		gameplay = new GameplayTab();
+		gameplay.setSize(width, 0);
+		height = Math.max(height, gameplay.height());
+		add( gameplay );
+
+		add( new IconTab(Icons.get(Icons.SCROLL_GREY)){
+			@Override
+			protected void select(boolean value) {
+				super.select(value);
+				gameplay.visible = gameplay.active = value;
+				if (value) last_index = 6;
+			}
+		});
+
 		resize(width, (int)Math.ceil(height));
 
 		layoutTabs();
 
-		if (tabs.size() == 5 && last_index >= 3){
+		if (tabs.size() == 6 && last_index >= 3){
 			//input tab isn't visible
 			select(last_index-1);
 		} else {
@@ -654,6 +669,53 @@ public class WndSettings extends WndTabbed {
 				chkVibrate.setRect(0, chkFont.bottom() + GAP, width, BTN_HEIGHT);
 				height = chkVibrate.bottom();
 			}
+		}
+
+	}
+
+	private static class GameplayTab extends Component {
+
+		RenderedTextBlock title;
+		ColorBlock sep1;
+		CheckBox chkRespawn;
+		RenderedTextBlock respawnDesc;
+
+		@Override
+		protected void createChildren() {
+			title = PixelScene.renderTextBlock(Messages.get(this, "title"), 9);
+			title.hardlight(TITLE_COLOR);
+			add(title);
+
+			sep1 = new ColorBlock(1, 1, 0xFF000000);
+			add(sep1);
+
+			chkRespawn = new CheckBox(Messages.get(this, "respawn")){
+				@Override
+				protected void onClick() {
+					super.onClick();
+					SPDSettings.respawn(checked());
+				}
+			};
+			chkRespawn.checked(SPDSettings.respawn());
+			add(chkRespawn);
+
+			respawnDesc = PixelScene.renderTextBlock(Messages.get(this, "respawn_desc"), 5);
+			respawnDesc.hardlight(0x888888);
+			add(respawnDesc);
+		}
+
+		@Override
+		protected void layout() {
+			title.setPos((width - title.width())/2, y + GAP);
+			sep1.size(width, 1);
+			sep1.y = title.bottom() + 3*GAP;
+
+			chkRespawn.setRect(0, sep1.y + 1 + GAP, width, BTN_HEIGHT);
+
+			respawnDesc.maxWidth((int)width);
+			respawnDesc.setPos(0, chkRespawn.bottom() + 1);
+
+			height = respawnDesc.bottom();
 		}
 
 	}

@@ -552,6 +552,10 @@ public class GameScene extends PixelScene {
 				SpellSprite.show(Dungeon.hero, SpellSprite.ANKH);
 				new Flare( 5, 16 ).color( 0xFFFF00, true ).show( hero, 4f ) ;
 				break;
+			case RESPAWN:
+				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
+				ScrollOfTeleportation.appearVFX( Dungeon.hero );
+				break;
 			case RETURN:
 				if (Dungeon.level.pit[Dungeon.hero.pos] && !Dungeon.hero.flying){
 					//delay this so falling into the chasm processes properly
@@ -639,6 +643,8 @@ public class GameScene extends PixelScene {
 				GLog.h(Messages.get(this, "warp"));
 			} else if (InterlevelScene.mode == InterlevelScene.Mode.RESURRECT) {
 				GLog.h(Messages.get(this, "resurrect"), Dungeon.depth);
+			} else if (InterlevelScene.mode == InterlevelScene.Mode.RESPAWN) {
+				GLog.h(Messages.get(this, "respawn"), Dungeon.depth);
 			} else {
 				GLog.h(Messages.get(this, "return"), Dungeon.depth);
 			}

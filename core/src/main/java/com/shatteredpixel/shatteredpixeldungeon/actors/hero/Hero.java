@@ -177,6 +177,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.StatusPane;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndRespawn;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTradeItem;
 import com.watabou.noosa.Game;
@@ -2244,7 +2245,49 @@ public class Hero extends Char {
 			}
 			return;
 		}
-		
+
+		//a respawn prompt is already unresolved, don't process this death again
+		if (WndRespawn.instance != null) {
+			return;
+		}
+
+		if (SPDSettings.respawn()) {
+
+			//hacky, but like with the ankh we declare that a respawn window exists before it is
+			//actually created. This stops the game from deleting the run or submitting it to
+			//rankings while the player decides whether to respawn.
+			WndRespawn.instance = new Object();
+			Game.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					GameScene.show( new WndRespawn(cause) );
+				}
+			});
+
+			SacrificialFire.Marked sacMark = buff(SacrificialFire.Marked.class);
+			if (sacMark != null){
+				sacMark.detach();
+			}
+
+			return;
+		}
+
+		finishDeath( cause );
+	}
+
+	//finishes the death process after the player has declined to respawn
+	public void confirmDeath( Object cause ) {
+
+		finishDeath( cause );
+
+		//this failure was suppressed while the respawn prompt was open
+		//doom sources handle their own failure reporting inside reallyDie
+		if (!(cause instanceof Hero.Doom)) {
+			Dungeon.fail( cause != null ? cause : Hero.class );
+		}
+	}
+
+	private void finishDeath( Object cause ) {
 		Actor.fixTime();
 		super.die( cause );
 		reallyDie( cause );
@@ -2650,6 +2693,13 @@ public class Hero extends Char {
 		return smthFound;
 	}
 	
+	public void respawn() {
+		HP = HT;
+		live();
+
+		updateHT(false);
+	}
+
 	public void resurrect() {
 		HP = HT;
 		live();

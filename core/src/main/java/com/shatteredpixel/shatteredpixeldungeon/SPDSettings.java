@@ -214,6 +214,18 @@ public class SPDSettings extends GameSettings {
 		put(KEY_GAMES_SORT, value);
 	}
 
+	//Gameplay
+
+	public static final String KEY_RESPAWN = "respawn";
+
+	public static void respawn(boolean value){
+		put(KEY_RESPAWN, value);
+	}
+
+	public static boolean respawn(){
+		return getBoolean(KEY_RESPAWN, false);
+	}
+
 	//Game State
 	
 	public static final String KEY_LAST_CLASS	= "last_class";

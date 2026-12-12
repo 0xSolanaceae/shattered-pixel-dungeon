@@ -79,7 +79,7 @@ public class InterlevelScene extends PixelScene {
 	private static float fadeTime;
 	
 	public enum Mode {
-		DESCEND, ASCEND, CONTINUE, RESURRECT, RETURN, FALL, RESET, NONE
+		DESCEND, ASCEND, CONTINUE, RESURRECT, RESPAWN, RETURN, FALL, RESET, NONE
 	}
 	public static Mode mode;
 
@@ -432,6 +432,9 @@ public class InterlevelScene extends PixelScene {
 							case RESURRECT:
 								resurrect();
 								break;
+							case RESPAWN:
+								respawn();
+								break;
 							case RETURN:
 								returnTo();
 								break;
@@ -746,6 +749,20 @@ public class InterlevelScene extends PixelScene {
 		}
 	}
 	
+	private void respawn() {
+
+		Mob.holdAllies( Dungeon.level );
+
+		Level level = Dungeon.level;
+		int deathPos = Dungeon.hero.pos;
+		Dungeon.hero.respawn();
+
+		//sealed levels can cut their entrance off from the ongoing fight, so stay where the hero fell
+		int pos = level.locked ? deathPos : level.entrance();
+
+		Dungeon.switchLevel( level, pos );
+	}
+
 	private void resurrect() {
 		
 		Mob.holdAllies( Dungeon.level );
