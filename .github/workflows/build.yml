@@ -40,8 +40,7 @@ jobs:
       - name: Collect APK
         run: |
           mkdir -p dist
-          ref="${GITHUB_REF_NAME//\//-}"
-          cp android/build/outputs/apk/debug/*.apk "dist/shattered-pixel-dungeon-${ref}-debug.apk"
+          cp android/build/outputs/apk/debug/*.apk "dist/shattered-pixel-dungeon-debug.apk"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -69,9 +68,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          $ref = $env:GITHUB_REF_NAME -replace '/', '-'
-          $dest = "dist/shattered-pixel-dungeon-$ref-windows.zip"
-          Compress-Archive -Path "desktop/build/jpackage/Shattered Pixel Dungeon/*" -DestinationPath $dest -Force
+          Compress-Archive -Path "desktop/build/jpackage/Shattered Pixel Dungeon/*" -DestinationPath "dist/shattered-pixel-dungeon-windows.zip" -Force
 
       - uses: actions/upload-artifact@v7
         with:
