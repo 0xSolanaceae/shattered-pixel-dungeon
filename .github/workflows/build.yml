@@ -4,7 +4,13 @@ on:
   push:
     branches: [ '**' ]
     tags: [ 'v*' ]
+  release:
+    types: [ published ]
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -75,7 +81,6 @@ jobs:
 
   release:
     name: Attach builds to release
-    if: startsWith(github.ref, 'refs/tags/v')
     needs: [ android, windows ]
     runs-on: ubuntu-latest
     permissions:
@@ -90,9 +95,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          tag="${GITHUB_REF_NAME}"
-          if gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${tag}" >/dev/null 2>&1; then
-            gh release upload "$tag" dist/* --clobber
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            tag="${GITHUB_REF_NAME}"
+            if gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${tag}" >/dev/null 2>&1; then
+              gh release upload "$tag" dist/* --clobber
+            else
+              gh release create "$tag" dist/* --title "$tag" --generate-notes
+            fi
           else
-            gh release create "$tag" dist/* --title "$tag" --generate-notes
+            tag="$(gh release list --limit 1 --json tagName --jq 'if length > 0 then .[0].tagName else "" end' 2>/dev/null || true)"
+            if [ -z "$tag" ]; then
+              gh release create "dev-latest" dist/* --title "Development builds" \
+                --notes "Automatic builds from the latest workflow run." --prerelease
+            else
+              gh release upload "$tag" dist/* --clobber
+            fi
           fi
